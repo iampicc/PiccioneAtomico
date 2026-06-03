@@ -23,11 +23,7 @@ export class RoomScene extends PIXI.Container {
         this.removeChildren();
         
         // 1. Render Background
-        if (this.roomName === 'bathroom') {
-            this.renderProceduralBathroom();
-        } else {
-            this.renderImageBackground();
-        }
+        this.renderImageBackground();
         
         // 2. Spawn Character
         this.spawnCharacter();
@@ -109,113 +105,6 @@ export class RoomScene extends PIXI.Container {
         this.character.x = sx;
         this.character.y = sy;
         this.addChild(this.character);
-    }
-
-    // Creative fallback to procedurally draw a high-fidelity retro bathroom in PixiJS!
-    renderProceduralBathroom() {
-        const bg = new PIXI.Graphics();
-        
-        // Dark background walls (Slate grey)
-        bg.beginFill(0x101018);
-        bg.drawRect(0, 0, 1000, 1000);
-        bg.endFill();
-        
-        // Draw isometric tile grid lines for the floor
-        bg.lineStyle(2, 0x1a1a26, 0.7);
-        // Draw diagonal tile grid lines
-        for (let i = -1000; i < 2000; i += 80) {
-            bg.moveTo(i, 400);
-            bg.lineTo(i + 1000, 1000);
-            
-            bg.moveTo(i + 1000, 400);
-            bg.lineTo(i, 1000);
-        }
-        
-        // Wall shadows
-        bg.lineStyle(0);
-        bg.beginFill(0x050508, 0.8);
-        bg.drawPolygon([0, 0, 1000, 0, 1000, 400, 0, 400]);
-        bg.endFill();
-        
-        // Draw a large high-up window letting in rainy dark blue sky
-        bg.beginFill(0x0a0c1b);
-        bg.lineStyle(4, 0x1f2438, 1);
-        bg.drawRect(100, 100, 200, 200);
-        bg.endFill();
-        
-        // Window grates
-        bg.lineStyle(2, 0x1f2438);
-        bg.moveTo(200, 100);
-        bg.lineTo(200, 300);
-        bg.moveTo(100, 200);
-        bg.lineTo(300, 200);
-        
-        // Window Glow reflection on floor
-        this.windowGlow = new PIXI.Graphics();
-        this.windowGlow.beginFill(0x00ff66, 0.05);
-        this.windowGlow.drawPolygon([100, 400, 300, 400, 450, 900, 150, 900]);
-        this.windowGlow.endFill();
-        this.addChild(this.windowGlow);
-
-        // Procedural Water / Toilet (Retro 16-bit vibe)
-        const toiletGraphics = new PIXI.Graphics();
-        // Base structure (Warm beige / wood grey)
-        toiletGraphics.lineStyle(4, 0x2e2e38, 1);
-        toiletGraphics.beginFill(0x181822);
-        toiletGraphics.drawRect(250, 520, 200, 180); // bowl base
-        toiletGraphics.endFill();
-        
-        toiletGraphics.beginFill(0x242430);
-        toiletGraphics.drawRect(230, 380, 240, 150); // tank
-        toiletGraphics.endFill();
-        
-        // Green Neon Glow flush button
-        toiletGraphics.lineStyle(2, 0x00ff66, 1);
-        toiletGraphics.beginFill(0x00ff66, 0.4);
-        toiletGraphics.drawCircle(350, 430, 20);
-        toiletGraphics.endFill();
-        
-        // Toilet Lid (Wood Brown)
-        toiletGraphics.lineStyle(3, 0x5c4033, 1);
-        toiletGraphics.beginFill(0x3b2416);
-        toiletGraphics.drawEllipse(350, 530, 90, 35);
-        toiletGraphics.endFill();
-
-        // Procedural Sink & Vanity
-        const sinkGraphics = new PIXI.Graphics();
-        sinkGraphics.lineStyle(3, 0x2e2e38, 1);
-        sinkGraphics.beginFill(0x181822);
-        sinkGraphics.drawRect(650, 520, 200, 220); // vanity cabinet
-        sinkGraphics.endFill();
-        
-        sinkGraphics.beginFill(0xd1c7bd); // sink basin (beige)
-        sinkGraphics.drawRect(630, 480, 240, 50);
-        sinkGraphics.endFill();
-        
-        // Tap (Metal grey)
-        sinkGraphics.lineStyle(4, 0x4a4a5a);
-        sinkGraphics.moveTo(750, 480);
-        sinkGraphics.lineTo(750, 440);
-        sinkGraphics.lineTo(770, 440);
-
-        // Procedural Mirror above sink (Warm glowing border)
-        const mirrorGraphics = new PIXI.Graphics();
-        mirrorGraphics.lineStyle(4, 0x00ff66, 0.6); // glowing green border
-        mirrorGraphics.beginFill(0x121820);
-        mirrorGraphics.drawRect(680, 150, 140, 250);
-        mirrorGraphics.endFill();
-        
-        // Diagonal glass reflection lines
-        mirrorGraphics.lineStyle(2, 0x00ff66, 0.2);
-        mirrorGraphics.moveTo(690, 380);
-        mirrorGraphics.lineTo(810, 260);
-        mirrorGraphics.moveTo(720, 380);
-        mirrorGraphics.lineTo(810, 290);
-        
-        this.addChild(bg);
-        this.addChild(toiletGraphics);
-        this.addChild(sinkGraphics);
-        this.addChild(mirrorGraphics);
     }
 
     renderHotspots() {
@@ -327,7 +216,7 @@ export class RoomScene extends PIXI.Container {
             container.y = config.y + (config.height * (1 - scale)) / 2;
             
             if (scale <= 0.9) {
-                app.ticker.remove(bounceTicker);
+                this.app.ticker.remove(bounceTicker);
                 // return to normal
                 container.scale.set(1);
                 container.x = config.x;
@@ -373,32 +262,30 @@ export class RoomScene extends PIXI.Container {
         }
     }
 
-    // Call for police flashing sirens light reflections in the bathroom window!
+    // Call for police flashing sirens light reflections in the bathroom!
     triggerPoliceFlashingLights(active) {
         if (this.roomName !== 'bathroom') return;
         
         if (active) {
             if (!this.policeTicker) {
+                if (!this.policeOverlay) {
+                    this.policeOverlay = new PIXI.Graphics();
+                    this.addChild(this.policeOverlay);
+                }
                 let frame = 0;
                 this.policeTicker = (tickerParam) => {
                     const dt = (typeof tickerParam === 'object' && tickerParam) ? tickerParam.deltaTime : tickerParam;
                     const safeDt = typeof dt === 'number' ? dt : 1;
                     frame += safeDt;
-                    if (this.windowGlow) {
-                        const wave = Math.sin(frame * 0.1);
-                        // Flashing red & blue reflections in window
-                        if (wave > 0) {
-                            this.windowGlow.clear();
-                            this.windowGlow.beginFill(0xef3333, 0.2);
-                            this.windowGlow.drawPolygon([100, 400, 300, 400, 450, 900, 150, 900]);
-                            this.windowGlow.endFill();
-                        } else {
-                            this.windowGlow.clear();
-                            this.windowGlow.beginFill(0x3333ef, 0.2);
-                            this.windowGlow.drawPolygon([100, 400, 300, 400, 450, 900, 150, 900]);
-                            this.windowGlow.endFill();
-                        }
+                    const wave = Math.sin(frame * 0.1);
+                    this.policeOverlay.clear();
+                    if (wave > 0) {
+                        this.policeOverlay.beginFill(0xef3333, 0.15);
+                    } else {
+                        this.policeOverlay.beginFill(0x3333ef, 0.15);
                     }
+                    this.policeOverlay.drawRect(0, 0, 1000, 1000);
+                    this.policeOverlay.endFill();
                 };
                 this.app.ticker.add(this.policeTicker);
             }
@@ -406,13 +293,11 @@ export class RoomScene extends PIXI.Container {
             if (this.policeTicker) {
                 this.app.ticker.remove(this.policeTicker);
                 this.policeTicker = null;
-                // return to normal green glow
-                if (this.windowGlow) {
-                    this.windowGlow.clear();
-                    this.windowGlow.beginFill(0x00ff66, 0.05);
-                    this.windowGlow.drawPolygon([100, 400, 300, 400, 450, 900, 150, 900]);
-                    this.windowGlow.endFill();
-                }
+            }
+            if (this.policeOverlay) {
+                this.removeChild(this.policeOverlay);
+                this.policeOverlay.destroy();
+                this.policeOverlay = null;
             }
         }
     }

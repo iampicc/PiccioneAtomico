@@ -1,4 +1,4 @@
-// Rollz Europe: Character Class (The Atomic Pigeon) in PixiJS
+// Rollz Europe: Character Class (Human Streetwear Protagonist) in PixiJS
 
 export class Character extends PIXI.Container {
     constructor(app) {
@@ -24,87 +24,144 @@ export class Character extends PIXI.Container {
     }
     
     setupGraphics() {
-        // Body Container holds everything to rotate or scale easily
+        // Body Container holds everything to flip direction or scale easily
         this.bodyContainer = new PIXI.Container();
         this.addChild(this.bodyContainer);
         
-        // 1. Legs (drawn separately so they can rotate)
+        // 1. Back Arm (leftArm) - drawn behind torso
+        this.leftArm = new PIXI.Graphics();
+        this.leftArm.beginFill(0x282828); // dark hoodie sleeve
+        this.leftArm.drawRoundedRect(-4, 0, 8, 22, 3);
+        this.leftArm.endFill();
+        // Hand
+        this.leftArm.beginFill(0xffcca3);
+        this.leftArm.drawCircle(0, 22, 4);
+        this.leftArm.endFill();
+        this.leftArm.position.set(-12, -10);
+        this.bodyContainer.addChild(this.leftArm);
+        
+        // 2. Back Leg (leftLeg) - drawn behind torso
         this.leftLeg = new PIXI.Graphics();
-        this.leftLeg.lineStyle(3, 0xffaa00, 1);
-        this.leftLeg.moveTo(0, 0);
-        this.leftLeg.lineTo(0, 20);
-        this.leftLeg.lineTo(5, 20); // foot claw
-        this.leftLeg.position.set(-12, 18);
+        this.leftLeg.beginFill(0x3e4a3e); // cargo green/grey pants
+        this.leftLeg.drawRoundedRect(-5, 0, 10, 22, 3);
+        this.leftLeg.endFill();
+        // Red sneaker upper
+        this.leftLeg.beginFill(0xcc2222);
+        this.leftLeg.drawRoundedRect(-6, 16, 12, 8, 2);
+        this.leftLeg.endFill();
+        // White sole
+        this.leftLeg.beginFill(0xffffff);
+        this.leftLeg.drawRect(-6, 22, 13, 6);
+        this.leftLeg.endFill();
+        this.leftLeg.position.set(-6, 12);
         this.bodyContainer.addChild(this.leftLeg);
         
+        // 3. Torso (Oversized Hoodie)
+        this.torso = new PIXI.Graphics();
+        this.torso.beginFill(0x222222);
+        this.torso.drawRoundedRect(-14, 0, 28, 30, 6);
+        this.torso.endFill();
+        // Kangaroo pocket
+        this.torso.beginFill(0x333333);
+        this.torso.drawRoundedRect(-9, 14, 18, 12, 2);
+        this.torso.endFill();
+        // Drawstrings
+        this.torso.lineStyle(2, 0xffffff, 1);
+        this.torso.moveTo(-4, 4);
+        this.torso.lineTo(-4, 14);
+        this.torso.moveTo(4, 4);
+        this.torso.lineTo(4, 14);
+        this.torso.position.set(0, -14);
+        this.bodyContainer.addChild(this.torso);
+        
+        // 4. Head Container
+        this.head = new PIXI.Graphics();
+        // Neck
+        this.head.lineStyle(0);
+        this.head.beginFill(0xffcca3);
+        this.head.drawRect(-4, -4, 8, 8);
+        this.head.endFill();
+        // Face
+        this.head.beginFill(0xffcca3);
+        this.head.drawCircle(0, -12, 13);
+        this.head.endFill();
+        // Hair
+        this.head.beginFill(0x3e2723); // brown hair
+        this.head.drawPolygon([
+            -11, -19,
+            -7, -24,
+            -3, -20,
+            3, -24,
+            7, -20,
+            11, -15,
+            6, -14,
+            -11, -14
+        ]);
+        this.head.endFill();
+        // Backwards cap (dome)
+        this.head.beginFill(0xcc2222); // red cap dome
+        this.head.drawEllipse(0, -20, 12, 8);
+        this.head.endFill();
+        // Visor pointing backward (left side)
+        this.head.beginFill(0xcc2222);
+        this.head.drawPolygon([
+            -9, -17,
+            -20, -15,
+            -18, -20,
+            -7, -20
+        ]);
+        this.head.endFill();
+        // Sunglasses
+        this.head.beginFill(0x111111);
+        this.head.drawRoundedRect(2, -14, 8, 4, 1);
+        this.head.drawRoundedRect(-6, -14, 8, 4, 1);
+        this.head.endFill();
+        this.head.lineStyle(1.5, 0x111111);
+        this.head.moveTo(-2, -12);
+        this.head.lineTo(2, -12);
+        // Sunglasses shine
+        this.head.lineStyle(1, 0xffffff, 0.8);
+        this.head.moveTo(-4, -13);
+        this.head.lineTo(-4, -11);
+        this.head.moveTo(4, -13);
+        this.head.lineTo(4, -11);
+        this.head.position.set(0, -16);
+        this.bodyContainer.addChild(this.head);
+        
+        // 5. Front Leg (rightLeg) - drawn in front of torso
         this.rightLeg = new PIXI.Graphics();
-        this.rightLeg.lineStyle(3, 0xffaa00, 1);
-        this.rightLeg.moveTo(0, 0);
-        this.rightLeg.lineTo(0, 20);
-        this.rightLeg.lineTo(5, 20);
-        this.rightLeg.position.set(12, 18);
+        this.rightLeg.beginFill(0x3e4a3e);
+        this.rightLeg.drawRoundedRect(-5, 0, 10, 22, 3);
+        this.rightLeg.endFill();
+        // Red sneaker upper
+        this.rightLeg.beginFill(0xcc2222);
+        this.rightLeg.drawRoundedRect(-6, 16, 12, 8, 2);
+        this.rightLeg.endFill();
+        // White sole
+        this.rightLeg.beginFill(0xffffff);
+        this.rightLeg.drawRect(-6, 22, 13, 6);
+        this.rightLeg.endFill();
+        this.rightLeg.position.set(6, 12);
         this.bodyContainer.addChild(this.rightLeg);
         
-        // 2. Main Pigeon Body (Oval)
-        this.pigeonBody = new PIXI.Graphics();
-        this.pigeonBody.beginFill(0x8ea2b4); // Light blue slate
-        this.pigeonBody.drawEllipse(0, 0, 42, 28);
-        this.pigeonBody.endFill();
-        this.bodyContainer.addChild(this.pigeonBody);
-        
-        // 3. Neck & Head
-        this.pigeonHead = new PIXI.Graphics();
-        this.pigeonHead.beginFill(0x8ea2b4);
-        this.pigeonHead.drawCircle(22, -22, 18);
-        this.pigeonHead.endFill();
-        this.bodyContainer.addChild(this.pigeonHead);
-        
-        // 4. Eyes (large, cute retro look)
-        this.eyeWhite = new PIXI.Graphics();
-        this.eyeWhite.beginFill(0xffffff);
-        this.eyeWhite.drawCircle(25, -25, 7);
-        this.eyeWhite.endFill();
-        this.bodyContainer.addChild(this.eyeWhite);
-        
-        this.pupil = new PIXI.Graphics();
-        this.pupil.beginFill(0x000000);
-        this.pupil.drawCircle(27, -25, 3);
-        this.pupil.endFill();
-        this.bodyContainer.addChild(this.pupil);
-        
-        // 5. Beak (orange triangle)
-        this.beak = new PIXI.Graphics();
-        this.beak.beginFill(0xff7700);
-        this.beak.drawPolygon([
-            38, -25,
-            38, -17,
-            50, -21
-        ]);
-        this.beak.endFill();
-        this.bodyContainer.addChild(this.beak);
-        
-        // 6. Glowing Neon Atomic Collar
-        this.collar = new PIXI.Graphics();
-        this.collar.lineStyle(4, 0x00ff66, 1);
-        this.collar.beginFill(0x00ff66, 0.4);
-        this.collar.drawEllipse(12, -8, 8, 4);
-        this.collar.endFill();
-        this.collar.rotation = 0.5;
-        this.bodyContainer.addChild(this.collar);
-        
-        // 7. Wing (darker slate overlay)
-        this.wing = new PIXI.Graphics();
-        this.wing.beginFill(0x6b7b8a);
-        this.wing.drawEllipse(0, 0, 24, 13);
-        this.wing.endFill();
-        this.wing.position.set(-10, -2);
-        this.bodyContainer.addChild(this.wing);
+        // 6. Front Arm (rightArm) - drawn in front of torso
+        this.rightArm = new PIXI.Graphics();
+        this.rightArm.lineStyle(0);
+        this.rightArm.beginFill(0x282828); // dark hoodie sleeve
+        this.rightArm.drawRoundedRect(-4, 0, 8, 22, 3);
+        this.rightArm.endFill();
+        // Hand
+        this.rightArm.beginFill(0xffcca3);
+        this.rightArm.drawCircle(0, 22, 4);
+        this.rightArm.endFill();
+        this.rightArm.position.set(12, -10);
+        this.bodyContainer.addChild(this.rightArm);
         
         // Anchor pivot point at bottom center
-        this.pivot.set(0, 35);
+        this.pivot.set(0, 40);
     }
     
-    // Commands the pigeon to walk to coordinates
+    // Commands the character to walk to coordinates
     walkTo(x, y, callback = null) {
         if (this.state === 'sleeping') {
             // Wake up first!
@@ -140,8 +197,9 @@ export class Character extends PIXI.Container {
             const safeDt = typeof dt === 'number' ? dt : 1;
             frameCount += safeDt;
             
-            // Shaking wing animation
-            this.wing.rotation = Math.sin(frameCount * 0.8) * 0.3;
+            // Swing arms up and down
+            this.rightArm.rotation = Math.sin(frameCount * 0.6) * 0.5;
+            this.leftArm.rotation = -Math.sin(frameCount * 0.6) * 0.5;
             
             // Interpolate rotation back to 0
             if (this.rotation < 0) {
@@ -152,7 +210,8 @@ export class Character extends PIXI.Container {
             if (frameCount >= 40) {
                 this.app.ticker.remove(wakeTicker);
                 this.rotation = 0;
-                this.wing.rotation = 0;
+                this.rightArm.rotation = 0;
+                this.leftArm.rotation = 0;
                 this.state = 'idle';
                 if (callback) callback();
             }
@@ -169,9 +228,11 @@ export class Character extends PIXI.Container {
         this.rotation = -Math.PI / 2; // Lie flat
         this.bodyContainer.scale.x = 1;
         this.faceDirection = 'right';
+        this.rightArm.rotation = 0.5;
+        this.leftArm.rotation = 0.5;
     }
     
-    // Play contextual interaction animation (peck, examine, or open)
+    // Play contextual interaction animation (stretch, reach, examine, or open)
     playInteractAnimation(type, durationMs, callback) {
         this.state = 'interacting';
         this.isMoving = false;
@@ -183,29 +244,38 @@ export class Character extends PIXI.Container {
             elapsed += safeDt * (1000 / 60); // approximate ms
             
             if (type === 'fixed_pants') {
-                // Pocket check: wiggle left and right, move wing
-                this.bodyContainer.skew.x = Math.sin(elapsed * 0.03) * 0.2;
-                this.wing.rotation = Math.sin(elapsed * 0.05) * 0.3;
+                // Pocket check: wobble left and right, swing hand to pocket
+                this.bodyContainer.skew.x = Math.sin(elapsed * 0.03) * 0.15;
+                this.rightArm.rotation = -0.5 + Math.sin(elapsed * 0.05) * 0.4;
             } else if (type === 'fixed_backpack') {
-                // Backpack open: flap wings up and down
-                this.wing.rotation = -0.5 + Math.abs(Math.sin(elapsed * 0.04)) * 0.8;
+                // Backpack open: bend torso, swing both arms
+                this.bodyContainer.skew.x = 0.1;
+                this.rightArm.rotation = -0.8 + Math.abs(Math.sin(elapsed * 0.04)) * 1.2;
+                this.leftArm.rotation = 0.8 - Math.abs(Math.sin(elapsed * 0.04)) * 1.2;
             } else if (type === 'fixed_plants') {
-                // Grow room plants: examine by stretching neck, tilting head
-                this.pigeonHead.position.x = 22 + Math.sin(elapsed * 0.02) * 5;
-                this.pigeonHead.position.y = -22 + Math.cos(elapsed * 0.02) * 5;
+                // Inspect leaves: stretch neck / tilt head, swing hand forward
+                this.head.y = -16 + Math.sin(elapsed * 0.02) * 4;
+                this.rightArm.rotation = -1.2 + Math.sin(elapsed * 0.03) * 0.2;
             } else if (type === 'fixed_fridge') {
-                // Fridge open: tilt forward (peck action)
-                this.rotation = Math.sin(elapsed * 0.02) * 0.3;
+                // Reaches arm out, pulls door
+                this.rightArm.rotation = -1.5 + Math.sin(elapsed * 0.02) * 0.25;
+                this.bodyContainer.skew.x = Math.sin(elapsed * 0.02) * 0.1;
+            } else if (type === 'room_change') {
+                // Door exit: reach arm out to handle
+                this.rightArm.rotation = -1.4;
+                this.bodyContainer.skew.x = Math.sin(elapsed * 0.03) * 0.08;
             } else {
-                // Standard drawers/boxes/narrative: Pecking animation
-                this.rotation = Math.sin(elapsed * 0.03) * 0.4;
+                // Standard drawers/boxes: reach arm down and bend
+                this.bodyContainer.skew.x = 0.2;
+                this.rightArm.rotation = -0.8 + Math.sin(elapsed * 0.03) * 0.5;
             }
             
             if (elapsed >= durationMs) {
                 this.app.ticker.remove(interactTicker);
                 this.rotation = 0;
-                this.wing.rotation = 0;
-                this.pigeonHead.position.set(0, 0); // Reset offsets
+                this.rightArm.rotation = 0;
+                this.leftArm.rotation = 0;
+                this.head.y = -16;
                 this.bodyContainer.skew.x = 0;
                 this.state = 'idle';
                 if (callback) callback();
@@ -238,7 +308,9 @@ export class Character extends PIXI.Container {
                 this.bodyContainer.y = 0;
                 this.leftLeg.rotation = 0;
                 this.rightLeg.rotation = 0;
-                this.wing.rotation = 0;
+                this.leftArm.rotation = 0;
+                this.rightArm.rotation = 0;
+                this.head.y = -16;
                 
                 if (this.onArriveCallback) {
                     const cb = this.onArriveCallback;
@@ -252,22 +324,24 @@ export class Character extends PIXI.Container {
                 this.y += Math.sin(angle) * this.speed * dt;
                 
                 // Wobble bounce
-                this.bodyContainer.y = -Math.abs(Math.sin(this.wobbleTime * 2)) * 8;
+                this.bodyContainer.y = -Math.abs(Math.sin(this.wobbleTime * 2)) * 6;
+                this.head.y = -16 + Math.sin(this.wobbleTime * 2) * 2;
                 
                 // Swing legs
-                this.leftLeg.rotation = Math.sin(this.wobbleTime) * 0.6;
-                this.rightLeg.rotation = -Math.sin(this.wobbleTime) * 0.6;
+                this.leftLeg.rotation = Math.sin(this.wobbleTime) * 0.5;
+                this.rightLeg.rotation = -Math.sin(this.wobbleTime) * 0.5;
                 
-                // Flap wings slightly
-                this.wing.rotation = Math.sin(this.wobbleTime * 2) * 0.15;
+                // Swing arms
+                this.leftArm.rotation = -Math.sin(this.wobbleTime) * 0.4;
+                this.rightArm.rotation = Math.sin(this.wobbleTime) * 0.4;
             }
         } else if (this.state === 'idle') {
             // Soft breathing
             this.wobbleTime += 0.05 * dt;
-            this.bodyContainer.scale.y = 1 + Math.sin(this.wobbleTime) * 0.02;
-            
-            // Neon collar pulse
-            this.collar.alpha = 0.5 + Math.sin(this.wobbleTime * 3) * 0.3;
+            this.bodyContainer.scale.y = 1 + Math.sin(this.wobbleTime) * 0.015;
+            this.head.y = -16 + Math.sin(this.wobbleTime) * 0.5;
+            this.rightArm.rotation = Math.sin(this.wobbleTime) * 0.05;
+            this.leftArm.rotation = -Math.sin(this.wobbleTime) * 0.05;
         }
     }
     

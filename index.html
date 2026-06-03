@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=VT323&display=swap" rel="stylesheet">
     
     <!-- Core Styling -->
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     
     <!-- PixiJS library via CDN (stable v7) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
@@ -111,22 +111,40 @@
             <div id="auth-panel" class="panel-overlay hidden">
                 <div class="panel-content">
                     <div class="panel-header">
-                        <h2 id="auth-title">CREAZIONE UTENTE / ACCEDI</h2>
+                        <h2 id="auth-title">AREA UTENTE</h2>
                         <button class="close-btn" id="close-auth">&times;</button>
                     </div>
+                    
+                    <!-- Tabs for Login / Registration -->
+                    <div class="auth-tabs" id="auth-tabs-container">
+                        <button class="auth-tab-btn active" id="tab-login">ACCEDI</button>
+                        <button class="auth-tab-btn" id="tab-register">REGISTRATI</button>
+                    </div>
+
                     <div class="panel-body">
-                        <!-- Logged Out View -->
-                        <form id="auth-form" class="auth-fields">
+                        <!-- Login Form -->
+                        <form id="login-form" class="auth-fields">
                             <div class="form-group">
-                                <label for="username-input">USERNAME</label>
-                                <input type="text" id="username-input" placeholder="Inserisci il tuo alias da hacker..." required>
-                            </div>
-                            <div class="form-group">
-                                <label for="email-input">EMAIL</label>
-                                <input type="email" id="email-input" placeholder="mail@rollz.com" required>
+                                <label for="login-email">EMAIL</label>
+                                <input type="email" id="login-email" placeholder="mail@rollz.com" required>
                             </div>
                             <div class="form-buttons">
-                                <button type="submit" class="action-btn glow-btn">ACCEDI / REGISTRATI</button>
+                                <button type="submit" class="action-btn glow-btn">ACCEDI</button>
+                            </div>
+                        </form>
+
+                        <!-- Registration Form -->
+                        <form id="register-form" class="auth-fields hidden">
+                            <div class="form-group">
+                                <label for="register-username">USERNAME</label>
+                                <input type="text" id="register-username" placeholder="Inserisci il tuo alias da hacker..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-email">EMAIL</label>
+                                <input type="email" id="register-email" placeholder="mail@rollz.com" required>
+                            </div>
+                            <div class="form-buttons">
+                                <button type="submit" class="action-btn glow-btn">REGISTRATI</button>
                             </div>
                         </form>
 

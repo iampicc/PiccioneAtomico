@@ -62,18 +62,21 @@ function loadHomeMenu() {
     const menuOverlay = document.createElement('div');
     menuOverlay.id = 'home-menu-overlay';
     menuOverlay.innerHTML = `
-        <div class="menu-brand">
-            <img src="assets/images/rollz_logo.png" alt="Rollz Logo" class="menu-logo">
-            <span class="sub-title">EUROPE</span>
-        </div>
-        <div class="menu-tagline">AN INTERACTIVE SHOPPING ADVENTURE</div>
-        <div class="menu-buttons">
-            <button id="btn-start-journey" class="menu-action glow-btn">START THE JOURNEY</button>
-            <div class="menu-sub-row">
-                <button id="btn-home-auth" class="menu-sub-btn">ACCOUNT</button>
-                <button id="btn-home-faq" class="menu-sub-btn">FAQ</button>
-                <button id="btn-home-about" class="menu-sub-btn">CHI SIAMO</button>
+        <header class="home-nav">
+            <div class="nav-left">
+                <img src="assets/images/rollz_logo.png" alt="Rollz Logo" class="nav-logo">
             </div>
+            <div class="nav-right">
+                <button id="btn-home-about" class="nav-link">CHI SIAMO</button>
+                <button id="btn-home-faq" class="nav-link">FAQ</button>
+                <button id="btn-home-login" class="nav-link highlighted">LOGIN</button>
+                <button id="btn-home-register" class="nav-link highlighted">REGISTRAZIONE</button>
+            </div>
+        </header>
+        <div class="home-hero">
+            <h1 class="hero-title">ROLLZ APARTMENT</h1>
+            <p class="hero-tagline">UN'ESPERIENZA DI SHOPPING INTERATTIVA ED ESPLORABILE</p>
+            <button id="btn-start-journey" class="hero-action-btn glow-btn">START THE JOURNEY</button>
         </div>
     `;
     
@@ -96,8 +99,14 @@ function loadHomeMenu() {
         });
     });
     
-    document.getElementById('btn-home-auth').addEventListener('click', () => {
+    document.getElementById('btn-home-login').addEventListener('click', () => {
         soundManager.playClick();
+        switchAuthTab('login');
+        togglePanel('auth-panel', true);
+    });
+    document.getElementById('btn-home-register').addEventListener('click', () => {
+        soundManager.playClick();
+        switchAuthTab('register');
         togglePanel('auth-panel', true);
     });
     document.getElementById('btn-home-faq').addEventListener('click', () => {
@@ -108,6 +117,26 @@ function loadHomeMenu() {
         soundManager.playClick();
         toggleModal('about-modal', true);
     });
+}
+
+// Switch between Auth Tabs
+function switchAuthTab(tabName) {
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    
+    if (tabName === 'login') {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+    } else {
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+    }
 }
 
 // 2. Hotspot Interactive Triggers Router
@@ -534,13 +563,17 @@ function renderUI(state) {
     }
     
     // Sync Account Profile panel views
-    const authForm = document.getElementById('auth-form');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const authTabs = document.getElementById('auth-tabs-container');
     const profileInfo = document.getElementById('profile-info');
     const profileUser = document.getElementById('profile-username');
     const unlockedList = document.getElementById('unlocked-coupons-list');
     
     if (state.account.loggedIn) {
-        authForm.classList.add('hidden');
+        loginForm.classList.add('hidden');
+        registerForm.classList.add('hidden');
+        authTabs.classList.add('hidden');
         profileInfo.classList.remove('hidden');
         profileUser.textContent = state.account.username;
         
@@ -563,7 +596,16 @@ function renderUI(state) {
             });
         }
     } else {
-        authForm.classList.remove('hidden');
+        authTabs.classList.remove('hidden');
+        // Restore active tab view
+        const isLoginActive = document.getElementById('tab-login').classList.contains('active');
+        if (isLoginActive) {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        } else {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+        }
         profileInfo.classList.add('hidden');
     }
 }
@@ -645,15 +687,36 @@ function bindUIEvents() {
         }
     });
     
-    // Auth login/register submit form
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
+    // Tab switching bindings
+    document.getElementById('tab-login').addEventListener('click', () => {
+        soundManager.playClick();
+        switchAuthTab('login');
+    });
+    document.getElementById('tab-register').addEventListener('click', () => {
+        soundManager.playClick();
+        switchAuthTab('register');
+    });
+    
+    // Login form submit
+    document.getElementById('login-form').addEventListener('submit', (e) => {
         e.preventDefault();
         soundManager.playRewardChime();
         
-        const user = document.getElementById('username-input').value;
-        const email = document.getElementById('email-input').value;
+        const email = document.getElementById('login-email').value;
+        const username = email.split('@')[0] || 'Utente';
         
-        stateManager.login(user, email);
+        stateManager.login(username, email);
+    });
+    
+    // Registration form submit
+    document.getElementById('register-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        soundManager.playRewardChime();
+        
+        const username = document.getElementById('register-username').value;
+        const email = document.getElementById('register-email').value;
+        
+        stateManager.login(username, email);
     });
     
     // Logout Action

@@ -143,7 +143,7 @@ export const HOTSPOTS = {
             x: 580, y: 780, width: 130, height: 100,
             walkX: 645, walkY: 835,
             type: 'discovery',
-            subtype: 'rare' // specific custom roll
+            subtype: 'rare'
         },
         {
             id: 'hoodie',
@@ -184,10 +184,26 @@ export const HOTSPOTS = {
             type: 'discovery'
         },
         {
+            id: 'action_figure',
+            name: 'Action Figure Custom',
+            x: 740, y: 620, width: 70, height: 80,
+            walkX: 775, walkY: 710,
+            type: 'discovery',
+            subtype: 'easter_egg'
+        },
+        {
+            id: 'sneaker_boxes',
+            name: 'Pila Scatole Sneaker',
+            x: 80, y: 820, width: 100, height: 120,
+            walkX: 180, walkY: 900,
+            type: 'discovery',
+            subtype: 'rare'
+        },
+        {
             id: 'door_exit',
             name: 'Porta di uscita',
-            x: 920, y: 250, width: 80, height: 250,
-            walkX: 900, walkY: 450,
+            x: 900, y: 200, width: 100, height: 350,
+            walkX: 860, walkY: 480,
             type: 'room_change',
             message: 'Esci nel corridoio centrale...',
             payload: {
@@ -327,6 +343,22 @@ export const HOTSPOTS = {
             x: 630, y: 110, width: 330, height: 280,
             walkX: 800, walkY: 450,
             type: 'discovery'
+        },
+        {
+            id: 'sticker_wall',
+            name: 'Muro di Sticker custom',
+            x: 720, y: 120, width: 150, height: 150,
+            walkX: 795, walkY: 420,
+            type: 'discovery',
+            subtype: 'common'
+        },
+        {
+            id: 'console_table',
+            name: 'Tavolino della Console',
+            x: 280, y: 550, width: 150, height: 110,
+            walkX: 350, walkY: 670,
+            type: 'discovery',
+            subtype: 'rare'
         },
         {
             id: 'door_bedroom',
