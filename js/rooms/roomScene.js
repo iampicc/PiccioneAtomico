@@ -1,6 +1,6 @@
 // Rollz Europe: Base Room Scene Component in PixiJS
 
-import { HOTSPOTS } from '../hotspots.js';
+import { HOTSPOTS } from '../hotspots.js?v=2';
 import { soundManager } from '../soundManager.js';
 import { stateManager } from '../stateManager.js';
 import { Character } from './character.js';

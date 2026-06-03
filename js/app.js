@@ -3,7 +3,7 @@
 import { stateManager } from './stateManager.js';
 import { soundManager } from './soundManager.js';
 import { SceneManager } from './sceneManager.js';
-import { PRODUCTS, RANDOM_DISCOVERIES } from './hotspots.js';
+import { PRODUCTS, RANDOM_DISCOVERIES } from './hotspots.js?v=2';
 
 let app;
 let sceneManager;
