@@ -1,9 +1,9 @@
 // Rollz Europe: Master Application Orchestrator
 
-import { stateManager } from './stateManager.js';
-import { soundManager } from './soundManager.js';
-import { SceneManager } from './sceneManager.js';
-import { PRODUCTS, RANDOM_DISCOVERIES } from './hotspots.js?v=2';
+import { stateManager } from './stateManager.js?v=3';
+import { soundManager } from './soundManager.js?v=3';
+import { SceneManager } from './sceneManager.js?v=3';
+import { PRODUCTS, RANDOM_DISCOVERIES } from './hotspots.js?v=3';
 
 let app;
 let sceneManager;

@@ -1,7 +1,7 @@
 // Rollz Europe: PixiJS Scene Manager & Room Router
 
-import { RoomScene } from './rooms/roomScene.js';
-import { soundManager } from './soundManager.js';
+import { RoomScene } from './rooms/roomScene.js?v=3';
+import { soundManager } from './soundManager.js?v=3';
 
 export class SceneManager {
     constructor(app, onTriggerHotspot) {

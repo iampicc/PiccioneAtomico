@@ -1,9 +1,9 @@
 // Rollz Europe: Base Room Scene Component in PixiJS
 
-import { HOTSPOTS } from '../hotspots.js?v=2';
-import { soundManager } from '../soundManager.js';
-import { stateManager } from '../stateManager.js';
-import { Character } from './character.js';
+import { HOTSPOTS } from '../hotspots.js?v=3';
+import { soundManager } from '../soundManager.js?v=3';
+import { stateManager } from '../stateManager.js?v=3';
+import { Character } from './character.js?v=3';
 
 export class RoomScene extends PIXI.Container {
     constructor(app, roomName, onTriggerAction, previousRoom = null) {
@@ -40,10 +40,17 @@ export class RoomScene extends PIXI.Container {
         const texture = PIXI.Texture.from(`assets/images/${this.roomName}_bg.webp`);
         const bgSprite = new PIXI.Sprite(texture);
         
-        // Set fixed game resolution size (1000x1000 coordinate system)
-        bgSprite.width = 1000;
-        bgSprite.height = 1000;
         bgSprite.alpha = 0.9; // Moody dark lighting
+        
+        if (texture.baseTexture.valid) {
+            bgSprite.width = 1000;
+            bgSprite.height = 1000;
+        } else {
+            texture.once('update', () => {
+                bgSprite.width = 1000;
+                bgSprite.height = 1000;
+            });
+        }
         
         this.addChild(bgSprite);
     }
@@ -121,18 +128,26 @@ export class RoomScene extends PIXI.Container {
                 sprite.x = config.x + config.width / 2;
                 sprite.y = config.y + config.height / 2;
                 sprite.anchor.set(0.5);
-                
-                // Force size to match configuration bounds
-                sprite.width = config.width;
-                sprite.height = config.height;
-                
                 sprite.interactive = true;
                 sprite.cursor = 'pointer';
                 
-                // Store base scales for lerp calculations
-                sprite.baseScaleX = sprite.scale.x;
-                sprite.baseScaleY = sprite.scale.y;
+                // Force size to match configuration bounds safely once texture is loaded
+                sprite.baseScaleX = 1;
+                sprite.baseScaleY = 1;
                 sprite.targetScaleFactor = 1.0;
+                
+                const setSpriteSize = () => {
+                    sprite.width = config.width;
+                    sprite.height = config.height;
+                    sprite.baseScaleX = sprite.scale.x;
+                    sprite.baseScaleY = sprite.scale.y;
+                };
+                
+                if (sprite.texture.baseTexture.valid) {
+                    setSpriteSize();
+                } else {
+                    sprite.texture.once('update', setSpriteSize);
+                }
                 
                 // Add local hover outline graphics as child
                 const glowGraphics = new PIXI.Graphics();
