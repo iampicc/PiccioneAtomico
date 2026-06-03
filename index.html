@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rollz Europe | Interactive Apartment Experience</title>
+    
+    <!-- Google Fonts for premium retro and modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=VT323&display=swap" rel="stylesheet">
+    
+    <!-- Core Styling -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PixiJS library via CDN (stable v7) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+    
+    <!-- Error debugging helper -->
+    <script>
+        window.addEventListener('error', function(e) {
+            var errDiv = document.createElement('div');
+            errDiv.style.position = 'fixed';
+            errDiv.style.top = '10px';
+            errDiv.style.left = '10px';
+            errDiv.style.width = 'calc(100% - 20px)';
+            errDiv.style.background = 'rgba(255, 0, 0, 0.9)';
+            errDiv.style.color = '#fff';
+            errDiv.style.padding = '15px';
+            errDiv.style.zIndex = '99999';
+            errDiv.style.fontFamily = 'monospace';
+            errDiv.style.whiteSpace = 'pre-wrap';
+            errDiv.style.border = '2px solid white';
+            errDiv.textContent = 'Error: ' + e.message + '\nSource: ' + e.filename + '\nLine: ' + e.lineno + '\nCol: ' + e.colno + '\nStack: ' + (e.error ? e.error.stack : 'N/A');
+            document.body.appendChild(errDiv);
+        });
+    </script>
+</head>
+<body>
+    <!-- Immersive Dark Overlay with Scanline CRT Effect for retro premium styling -->
+    <div class="crt-overlay"></div>
+
+    <div id="desktop-wrapper">
+        <!-- Main game screen container -->
+        <div id="game-container">
+            <!-- Canvas will be inserted here by PixiJS -->
+            <canvas id="pixi-canvas"></canvas>
+
+            <!-- Dynamic HUD Overlay for PC Desktop Navigation -->
+            <header id="game-hud" class="hidden">
+                <div class="hud-left">
+                    <span class="hud-brand">ROLLZ // APARTMENT</span>
+                    <span id="hud-room-display" class="hud-room">BEDROOM</span>
+                    <div class="hud-reputation-container">
+                        <span class="hud-rep-label">REP:</span>
+                        <span id="hud-rep-value" class="hud-rep-val">0</span>
+                        <span id="hud-rep-rank" class="hud-rep-rank">Newcomer</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <button id="btn-rewards" class="hud-btn glow-btn" title="I tuoi premi">
+                        <span class="btn-icon">🏆</span>
+                        <span id="rewards-count" class="badge">0</span>
+                    </button>
+                    <button id="btn-profile" class="hud-btn" title="Profilo Utente">
+                        <span class="btn-icon">👤</span>
+                        <span id="hud-username">Login</span>
+                    </button>
+                    <button id="btn-cart" class="hud-btn glow-btn" title="Carrello">
+                        <span class="btn-icon">🛒</span>
+                        <span id="cart-count" class="badge">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Retro dialogue box (Pokemon BW style) -->
+            <div id="dialogue-box" class="hidden">
+                <div class="dialogue-content">
+                    <span id="dialogue-speaker">ROLLZ SYSTEM</span>
+                    <p id="dialogue-text">Benvenuto nella casa di Rollz. Inizia ad esplorare gli oggetti intorno a te...</p>
+                </div>
+                <div class="dialogue-arrow"></div>
+            </div>
+
+            <!-- HTML/CSS Layer UI Panels -->
+            
+            <!-- 1. Shopping Cart Drawer -->
+            <div id="cart-panel" class="panel-overlay hidden">
+                <div class="panel-content">
+                    <div class="panel-header">
+                        <h2>IL TUO BOTTINO (CARRELLO)</h2>
+                        <button class="close-btn" id="close-cart">&times;</button>
+                    </div>
+                    <div class="panel-body">
+                        <div id="cart-items-container">
+                            <!-- Dynamically loaded items -->
+                            <p class="empty-message">Il carrello è vuoto. Esplora le stanze per trovare prodotti e ricaricare!</p>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <div class="cart-total-row">
+                            <span>TOTALE PARZIALE:</span>
+                            <span id="cart-total-val">€ 0.00</span>
+                        </div>
+                        <button id="checkout-hint-btn" class="action-btn glow-btn full-width">VAI AL BAGNO PER RISCATTARE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Account Profile & Auth Modal -->
+            <div id="auth-panel" class="panel-overlay hidden">
+                <div class="panel-content">
+                    <div class="panel-header">
+                        <h2 id="auth-title">CREAZIONE UTENTE / ACCEDI</h2>
+                        <button class="close-btn" id="close-auth">&times;</button>
+                    </div>
+                    <div class="panel-body">
+                        <!-- Logged Out View -->
+                        <form id="auth-form" class="auth-fields">
+                            <div class="form-group">
+                                <label for="username-input">USERNAME</label>
+                                <input type="text" id="username-input" placeholder="Inserisci il tuo alias da hacker..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email-input">EMAIL</label>
+                                <input type="email" id="email-input" placeholder="mail@rollz.com" required>
+                            </div>
+                            <div class="form-buttons">
+                                <button type="submit" class="action-btn glow-btn">ACCEDI / REGISTRATI</button>
+                            </div>
+                        </form>
+
+                        <!-- Logged In View -->
+                        <div id="profile-info" class="hidden">
+                            <p class="profile-welcome">Benvenuto agente <strong id="profile-username"></strong>!</p>
+                            
+                            <div class="rewards-section">
+                                <h3>I tuoi Coupon e Premi Sbloccati:</h3>
+                                <ul id="unlocked-coupons-list">
+                                    <li>Nessun premio sbloccato. Continua a rovistare nella casa!</li>
+                                </ul>
+                            </div>
+                            
+                            <button id="btn-logout" class="action-btn secondary full-width">LOGOUT</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. FAQ Modal -->
+            <div id="faq-modal" class="modal-overlay hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>DOMANDE FREQUENTI (FAQ)</h2>
+                        <button class="close-btn" id="close-faq">&times;</button>
+                    </div>
+                    <div class="modal-body scrollable">
+                        <div class="faq-item">
+                            <h3>Cos'è Rollz Europe Apartment?</h3>
+                            <p>È un'esperienza d'acquisto immersiva in cui puoi esplorare il nostro appartamento virtuale per trovare prodotti, sconti segreti ed easter egg. Comprare non è mai stato così divertente.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>Come si acquista?</h3>
+                            <p>Aggiungi i prodotti al carrello rovistando nelle varie stanze (cucina per gli Edibles, Plant Room per i Flowers, etc.). Una volta finita la spesa, recati in **Bagno** per effettuare il checkout segreto cliccando sul water!</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>Le spedizioni sono sicure e anonime?</h3>
+                            <p>Sì, ogni spedizione è confezionata con imballaggi protetti e totalmente anonimi, consegnati direttamente a casa tua o tramite contrassegno.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Chi Siamo Modal -->
+            <div id="about-modal" class="modal-overlay hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>CHI SIAMO (ABOUT US)</h2>
+                        <button class="close-btn" id="close-about">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="premium-p">Rollz Europe nasce per ridefinire lo shopping online moderno degli appassionati di botanica, streetwear ed edibles d'avanguardia.</p>
+                        <p class="premium-p">Niente cataloghi sterili, niente newsletter fastidiose. Abbiamo creato uno spazio dove la cultura anime, le vibes lofi, e la pixel art dei classici per console portatili si fondono con la qualità dei prodotti premium europei.</p>
+                        <p class="premium-p">Entra, fai come se fossi a casa di un amico, e divertiti a scoprire cosa c'è nei cassetti.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Interactive Checkout (Thematic Police Evidence Sheet) -->
+            <div id="checkout-panel" class="panel-overlay hidden">
+                <div class="panel-content evidence-sheet">
+                    <div class="panel-header">
+                        <h2>REQUISIZIONE MERCE // SECURE CHECKOUT</h2>
+                        <button class="close-btn" id="close-checkout">&times;</button>
+                    </div>
+                    <div class="panel-body scrollable">
+                        <div class="siren-warning-bar">
+                            <span class="siren-icon">🚨</span> ATTENZIONE: SIRENE IN AVVICINAMENTO. FLUSH THE TOILET!
+                        </div>
+                        
+                        <div class="checkout-split">
+                            <div class="checkout-billing">
+                                <h3>1. SPEDIZIONE / CONSEGNA RAPIDA</h3>
+                                <form id="checkout-form">
+                                    <div class="form-group row">
+                                        <div class="col">
+                                            <label for="check-name">NOME COMPLETO</label>
+                                            <input type="text" id="check-name" value="Marco Palumbo" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="check-address">INDIRIZZO DI EVASIONE</label>
+                                        <input type="text" id="check-address" value="Via dei Girasoli 12, Milano" required>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col">
+                                            <label for="check-zip">CAP</label>
+                                            <input type="text" id="check-zip" value="20121" required>
+                                        </div>
+                                        <div class="col">
+                                            <label for="check-city">CITTÀ</label>
+                                            <input type="text" id="check-city" value="Milano" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="check-payment">METODO DI REGOLAMENTO</label>
+                                        <select id="check-payment">
+                                            <option value="saved_card">Carta di Credito Sequestrata (Salvata)</option>
+                                            <option value="cod">Contanti al Corriere in fuga (Contrassegno)</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div class="checkout-summary">
+                                <h3>2. RIEPILOGO REQUISIZIONE</h3>
+                                <div id="checkout-items-list">
+                                    <!-- Populated dynamically -->
+                                </div>
+                                
+                                <div class="discount-input-row">
+                                    <input type="text" id="coupon-input" placeholder="COUPON SBLOCCATO">
+                                    <button id="apply-coupon-btn" class="action-btn">APPLICA</button>
+                                </div>
+                                
+                                <div class="checkout-totals">
+                                    <div class="total-line">
+                                        <span>Totale Prodotti:</span>
+                                        <span id="check-subtotal">€ 0.00</span>
+                                    </div>
+                                    <div class="total-line discount">
+                                        <span>Sconto:</span>
+                                        <span id="check-discount">- € 0.00</span>
+                                    </div>
+                                    <div class="total-line final">
+                                        <span>TOTALE DA PAGARE:</span>
+                                        <span id="check-total">€ 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <button id="btn-place-order" class="action-btn emergency-btn full-width">FLUSH & ORDINA (SCARICA NEL WATER!)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product details dialog modal (floats in from right) -->
+            <div id="product-modal" class="modal-overlay hidden">
+                <div class="modal-content product-card">
+                    <div class="modal-header">
+                        <h2 id="prod-name">PRODOTTO</h2>
+                        <button class="close-btn" id="close-product">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="product-info-grid">
+                            <div class="product-desc-side">
+                                <span class="product-badge" id="prod-category">CATEGORIA</span>
+                                <p id="prod-description" class="premium-p">Descrizione dettagliata del fantastico prodotto Rollz Europe trovato rovistando nell'appartamento.</p>
+                                <div class="product-price-row">
+                                    <span>PREZZO:</span>
+                                    <span class="price-val" id="prod-price">€ 19.99</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <button id="btn-add-to-cart" class="action-btn glow-btn full-width">AGGIUNGI AL BOTTINO</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Success Overlay Modal (for order completed) -->
+            <div id="success-overlay" class="modal-overlay hidden">
+                <div class="modal-content success-card">
+                    <div class="modal-body text-center">
+                        <span class="success-icon">🚽💨💥</span>
+                        <h2>ACQUISTO SCARICATO!</h2>
+                        <p class="premium-p">L'ordine è stato scaricato con successo nei tubi fognari sotterranei di Rollz Europe.</p>
+                        <p class="premium-p">Il nostro corriere in bicicletta ti consegnerà il pacco in perfetto anonimato.</p>
+                        <p class="warning-text">Il carrello è stato svuotato. Le tracce sono state cancellate.</p>
+                        <button id="btn-success-close" class="action-btn glow-btn">TORNA ALLA STANZA</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discovery Showcase Modal -->
+            <div id="discovery-modal" class="modal-overlay hidden">
+                <div class="modal-content discovery-card">
+                    <div class="modal-header">
+                        <h2>OGGETTO TROVATO!</h2>
+                        <button class="close-btn" id="close-discovery">&times;</button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div id="discovery-icon" class="discovery-badge-icon">🎁</div>
+                        <h3 id="discovery-item-name" class="discovery-title">Nome Oggetto</h3>
+                        <p id="discovery-item-desc" class="premium-p">Descrizione del premio sbloccato</p>
+                        <div class="discovery-rep-awarded">
+                            <span class="rep-label">ROLLZ REPUTATION:</span>
+                            <span id="discovery-item-points" class="rep-val">+10 Reputation</span>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <button id="btn-discovery-claim" class="action-btn glow-btn full-width">RISCATTA E CONTINUA</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application modules logic entry -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
