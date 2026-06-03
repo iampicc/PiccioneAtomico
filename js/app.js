@@ -9,7 +9,7 @@ let app;
 let sceneManager;
 let currentDialogueCallback = null;
 let isDialogueTyping = false;
-let dialogueTimeout = null;
+let dialogTimeout = null;
 
 // Initialize PixiJS application optimized for Desktop PC 1:1 gameplay coordinate ratio
 function initPixi() {
