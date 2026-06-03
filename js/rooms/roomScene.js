@@ -109,79 +109,137 @@ export class RoomScene extends PIXI.Container {
 
     renderHotspots() {
         this.hotspotsConfig.forEach(config => {
-            // Create interactive container representing the hotspot bounds
-            const container = new PIXI.Container();
-            container.x = config.x;
-            container.y = config.y;
-            container.width = config.width;
-            container.height = config.height;
-            
-            // PixiJS requires a hitArea or child geometry to enable interaction
-            const hitGeometry = new PIXI.Graphics();
-            hitGeometry.beginFill(0xffffff, 0); // invisible fill
-            hitGeometry.drawRect(0, 0, config.width, config.height);
-            hitGeometry.endFill();
-            container.addChild(hitGeometry);
-            
-            container.interactive = true;
-            container.cursor = 'pointer';
-            
-            // Check if user has visited this hotspot previously
             const isVisited = stateManager.isHotspotVisited(config.id);
+            const isDoor = config.type === 'room_change' || config.id.startsWith('door_') || config.id === 'door_exit';
             
-            // Hover Outline Layer
-            const glowGraphics = new PIXI.Graphics();
-            glowGraphics.alpha = 0; // Hidden by default
-            this.activeGlowGraphics.set(config.id, glowGraphics);
-            this.addChild(glowGraphics);
-            
-            // Hover In
-            container.on('pointerover', () => {
-                soundManager.playClick();
-                glowGraphics.alpha = 1;
-                this.drawNeonOutline(glowGraphics, config, true);
-            });
-            
-            // Hover Out
-            container.on('pointerout', () => {
+            if (!isDoor) {
+                // Render as interactive Sprite button (cropped object)
+                const texturePath = `assets/images/hotspots/${this.roomName}/${config.id}.webp`;
+                const sprite = PIXI.Sprite.from(texturePath);
+                
+                // Position at center of hotspot bounds
+                sprite.x = config.x + config.width / 2;
+                sprite.y = config.y + config.height / 2;
+                sprite.anchor.set(0.5);
+                
+                // Force size to match configuration bounds
+                sprite.width = config.width;
+                sprite.height = config.height;
+                
+                sprite.interactive = true;
+                sprite.cursor = 'pointer';
+                
+                // Store base scales for lerp calculations
+                sprite.baseScaleX = sprite.scale.x;
+                sprite.baseScaleY = sprite.scale.y;
+                sprite.targetScaleFactor = 1.0;
+                
+                // Add local hover outline graphics as child
+                const glowGraphics = new PIXI.Graphics();
                 glowGraphics.alpha = 0;
-            });
-            
-            // Click Interaction
-            container.on('pointerdown', (e) => {
-                e.stopPropagation();
+                sprite.addChild(glowGraphics);
                 
-                // Prevent action if character is already moving or busy
-                if (this.character.isMoving || this.character.state === 'interacting' || this.character.state === 'getting_up') {
-                    return;
-                }
+                config.sprite = sprite;
+                config.glowGraphics = glowGraphics;
                 
-                // Play feedback scale bounce animation
-                this.playClickBounceAnimation(container, config);
+                // Hover over
+                sprite.on('pointerover', () => {
+                    soundManager.playClick();
+                    sprite.targetScaleFactor = 1.05;
+                    glowGraphics.alpha = 1;
+                    this.drawNeonOutlineLocal(glowGraphics, config.width, config.height, true);
+                });
                 
-                // Command character to walk to walkX, walkY
-                const walkDestX = typeof config.walkX === 'number' ? config.walkX : config.x + config.width / 2;
-                const walkDestY = typeof config.walkY === 'number' ? config.walkY : config.y + config.height;
+                // Hover out
+                sprite.on('pointerout', () => {
+                    sprite.targetScaleFactor = 1.0;
+                    glowGraphics.alpha = 0;
+                });
                 
-                this.character.walkTo(walkDestX, walkDestY, () => {
-                    // Play short context animation
-                    this.character.playInteractAnimation(config.type, 1000, () => {
-                        // Trigger action handler
-                        this.onTriggerAction(config);
+                // Click
+                sprite.on('pointerdown', (e) => {
+                    e.stopPropagation();
+                    
+                    if (this.character.isMoving || this.character.state === 'interacting' || this.character.state === 'getting_up') {
+                        return;
+                    }
+                    
+                    // Squeeze down for instant feedback, lerp will bounce it back up
+                    sprite.scale.set(sprite.baseScaleX * 0.85, sprite.baseScaleY * 0.85);
+                    
+                    const walkDestX = typeof config.walkX === 'number' ? config.walkX : config.x + config.width / 2;
+                    const walkDestY = typeof config.walkY === 'number' ? config.walkY : config.y + config.height;
+                    
+                    this.character.walkTo(walkDestX, walkDestY, () => {
+                        this.character.playInteractAnimation(config.type, 1000, () => {
+                            this.onTriggerAction(config);
+                        });
                     });
                 });
-            });
+                
+                this.addChild(sprite);
+                
+            } else {
+                // Render as invisible interactive container (Door/Exit transition)
+                const container = new PIXI.Container();
+                container.x = config.x;
+                container.y = config.y;
+                container.width = config.width;
+                container.height = config.height;
+                
+                const hitGeometry = new PIXI.Graphics();
+                hitGeometry.beginFill(0xffffff, 0);
+                hitGeometry.drawRect(0, 0, config.width, config.height);
+                hitGeometry.endFill();
+                container.addChild(hitGeometry);
+                
+                container.interactive = true;
+                container.cursor = 'pointer';
+                
+                const glowGraphics = new PIXI.Graphics();
+                glowGraphics.alpha = 0;
+                this.activeGlowGraphics.set(config.id, glowGraphics);
+                this.addChild(glowGraphics);
+                
+                container.on('pointerover', () => {
+                    soundManager.playClick();
+                    glowGraphics.alpha = 1;
+                    this.drawNeonOutline(glowGraphics, config, true);
+                });
+                
+                container.on('pointerout', () => {
+                    glowGraphics.alpha = 0;
+                });
+                
+                container.on('pointerdown', (e) => {
+                    e.stopPropagation();
+                    
+                    if (this.character.isMoving || this.character.state === 'interacting' || this.character.state === 'getting_up') {
+                        return;
+                    }
+                    
+                    this.playClickBounceAnimation(container, config);
+                    
+                    const walkDestX = typeof config.walkX === 'number' ? config.walkX : config.x + config.width / 2;
+                    const walkDestY = typeof config.walkY === 'number' ? config.walkY : config.y + config.height;
+                    
+                    this.character.walkTo(walkDestX, walkDestY, () => {
+                        this.character.playInteractAnimation(config.type, 1000, () => {
+                            this.onTriggerAction(config);
+                        });
+                    });
+                });
+                
+                this.addChild(container);
+            }
             
-            this.addChild(container);
-            
-            // Proactively show static glowing points or pulses for unvisited items to guide discovery!
-            if (!isVisited && config.id !== 'door_exit' && !config.id.startsWith('door_')) {
+            // Unvisited hint pulse dots
+            if (!isVisited && !isDoor) {
                 const hintPulse = new PIXI.Graphics();
                 hintPulse.beginFill(0x00ff66, 0.4);
-                hintPulse.drawCircle(config.x + config.width/2, config.y + config.height/2, 6);
+                hintPulse.drawCircle(config.x + config.width / 2, config.y + config.height / 2, 6);
                 hintPulse.endFill();
                 
-                // Keep reference to animate the hint dot
                 this.addChild(hintPulse);
                 config.hintPulse = hintPulse;
             }
@@ -203,6 +261,22 @@ export class RoomScene extends PIXI.Container {
         // Subtle inner filled glow overlay
         graphics.beginFill(glowColor, 0.05 * pulseFactor);
         graphics.drawRect(config.x + 2, config.y + 2, config.width - 4, config.height - 4);
+        graphics.endFill();
+    }
+
+    drawNeonOutlineLocal(graphics, width, height, isHovered) {
+        graphics.clear();
+        
+        const glowColor = 0x00ff66;
+        const thickness = isHovered ? 4 : 2;
+        const pulseFactor = 0.7 + Math.sin(this.pulseTime * 0.1) * 0.3;
+        
+        // Draw outline centered around (0, 0) since anchor is 0.5
+        graphics.lineStyle(thickness, glowColor, pulseFactor);
+        graphics.drawRect(-width / 2, -height / 2, width, height);
+        
+        graphics.beginFill(glowColor, 0.05 * pulseFactor);
+        graphics.drawRect(-width / 2 + 2, -height / 2 + 2, width - 4, height - 4);
         graphics.endFill();
     }
 
@@ -231,7 +305,39 @@ export class RoomScene extends PIXI.Container {
         const dt = typeof dtParam === 'number' ? dtParam : 1;
         this.pulseTime += dt;
         
-        // Pulse glow graphics
+        // 1. Lerp object scale and animate local glows
+        this.hotspotsConfig.forEach(config => {
+            if (config.sprite) {
+                const sprite = config.sprite;
+                
+                // Target scale factor (e.g. 1.0 or 1.05)
+                const targetX = sprite.baseScaleX * sprite.targetScaleFactor;
+                const targetY = sprite.baseScaleY * sprite.targetScaleFactor;
+                
+                const diffX = targetX - sprite.scale.x;
+                const diffY = targetY - sprite.scale.y;
+                
+                // Smooth scale lerping
+                if (Math.abs(diffX) > 0.001) {
+                    sprite.scale.x += diffX * 0.25 * dt;
+                } else {
+                    sprite.scale.x = targetX;
+                }
+                
+                if (Math.abs(diffY) > 0.001) {
+                    sprite.scale.y += diffY * 0.25 * dt;
+                } else {
+                    sprite.scale.y = targetY;
+                }
+                
+                // Pulse local glow if active
+                if (config.glowGraphics && config.glowGraphics.alpha > 0) {
+                    this.drawNeonOutlineLocal(config.glowGraphics, config.width, config.height, true);
+                }
+            }
+        });
+        
+        // 2. Pulse global glow graphics (for doorways)
         this.activeGlowGraphics.forEach((graphics, id) => {
             if (graphics.alpha > 0) {
                 const config = this.hotspotsConfig.find(h => h.id === id);
@@ -241,7 +347,7 @@ export class RoomScene extends PIXI.Container {
             }
         });
         
-        // Pulse unvisited hint dots
+        // 3. Pulse unvisited hint dots
         this.hotspotsConfig.forEach(config => {
             if (config.hintPulse) {
                 const scale = 1 + Math.sin(this.pulseTime * 0.15) * 0.4;
