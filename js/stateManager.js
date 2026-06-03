@@ -27,7 +27,16 @@ class StateManager {
         try {
             const data = localStorage.getItem(STATE_KEY);
             if (data) {
-                return JSON.parse(data);
+                const parsed = JSON.parse(data);
+                return {
+                    ...DEFAULT_STATE,
+                    ...parsed,
+                    account: {
+                        ...DEFAULT_STATE.account,
+                        ...(parsed.account || {})
+                    },
+                    discoveredItems: parsed.discoveredItems || {}
+                };
             }
         } catch (e) {
             console.error('Failed to load state from localStorage', e);
